@@ -1,7 +1,16 @@
 import { notFound } from "next/navigation";
-import { projects } from "../../data";
+import { BUCKETS, projects, type Bucket } from "../../data";
 import { Sidebar } from "../../Sidebar";
 import { Contents } from "./Contents";
+
+function Tag({ b }: { b: Bucket }) {
+  return (
+    <span className="tag">
+      <i style={{ background: BUCKETS[b].color }} />
+      {BUCKETS[b].label}
+    </span>
+  );
+}
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -67,16 +76,6 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                     {t}
                   </p>
                 ))}
-                {s.metrics && (
-                  <div className="metrics">
-                    {s.metrics.map((m) => (
-                      <div key={m.label}>
-                        <span className="metric-value">{m.value}</span>
-                        <span className="metric-label">{m.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
                 {s.figures?.map((f) => (
                   <figure key={f.src} className={f.title ? "fig fig-step" : "fig"}>
                     {f.title && <h3 className="fig-title">{f.title}</h3>}
@@ -88,12 +87,49 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                     {f.caption && <figcaption>{f.caption}</figcaption>}
                   </figure>
                 ))}
-                {s.notes && (
-                  <div className="notes" style={{ gridTemplateColumns: `repeat(${s.notes.length === 4 ? 2 : s.notes.length}, minmax(0, 1fr))` }}>
+                {s.notes && s.noteStyle === "cards" && (
+                  <div className="cards">
+                    {s.notes.map((n) => (
+                      <div key={n.title} className="card-note">
+                        <h3>
+                          {n.tag && <i style={{ background: BUCKETS[n.tag].color }} />}
+                          {n.title}
+                        </h3>
+                        <p>{n.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {s.notes && s.noteStyle !== "cards" && (
+                  <div className="plain-notes">
                     {s.notes.map((n) => (
                       <div key={n.title} className="note">
                         <h3>{n.title}</h3>
                         <p>{n.text}</p>
+                        {n.tag && <Tag b={n.tag} />}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {s.decisions?.map((d) => (
+                  <div key={d.title} className="decision">
+                    <div className="decision-text">
+                      <h3>{d.title}</h3>
+                      <p>{d.text}</p>
+                      <Tag b={d.tag} />
+                    </div>
+                    <figure className="fig-media decision-media">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={d.src} alt={d.alt} loading="lazy" />
+                    </figure>
+                  </div>
+                ))}
+                {s.metrics && (
+                  <div className="results" style={{ gridTemplateColumns: `repeat(${s.metrics.length}, minmax(0, 1fr))` }}>
+                    {s.metrics.map((m) => (
+                      <div key={m.value}>
+                        <h3>{m.value}</h3>
+                        <p>{m.label}</p>
                       </div>
                     ))}
                   </div>

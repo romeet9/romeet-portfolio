@@ -28,14 +28,28 @@ export const site = {
 
 export type Figure = { src: string; alt: string; caption?: string; title?: string; text?: string };
 
+// The four problem buckets; decisions and findings are tagged with these.
+export const BUCKETS = {
+  scattered: { label: "Scattered sources", color: "#E5484D" },
+  status: { label: "No clear status", color: "#F5A524" },
+  trust: { label: "Hard to trust", color: "#3E63DD" },
+  lookup: { label: "Slow lookups", color: "#30A46C" },
+} as const;
+export type Bucket = keyof typeof BUCKETS;
+
+export type Note = { title: string; text: string; tag?: Bucket };
+export type Decision = { title: string; text: string; tag: Bucket; src: string; alt: string };
+
 export type Section = {
   id: string;
   label: string; // small grey section name, also used in the contents list
   lead?: string; // 22px headline sentence
   text?: string[]; // 16px grey paragraphs
   figures?: Figure[];
-  notes?: { title: string; text: string }[]; // short titled cards, shown in a row
-  metrics?: { value: string; label: string }[]; // large result figures
+  notes?: Note[];
+  noteStyle?: "cards" | "plain"; // cards: boxed grid (themes); plain: title + text, stacked
+  decisions?: Decision[]; // text left, picture right, tagged with a bucket
+  metrics?: { value: string; label: string }[]; // result columns
   after?: string[]; // paragraphs after the figures/notes
 };
 
@@ -74,133 +88,114 @@ export const projects: Project[] = [
       {
         id: "overview",
         label: "Overview",
-        lead: "Blade closes the books on every day of sales, so finance teams don't have to rebuild it by hand",
+        lead: "Blade closes the books on every day of sales, so finance teams don't rebuild it by hand",
         text: [
-          "An online store gets paid through Shopify Payments, PayPal, Amazon and Stripe, and each one reports, settles and pays out on its own schedule. Before revenue can be booked, someone has to collect every report, check the numbers agree and write a journal entry for the day.",
-          "I designed the two screens at the centre of that work: the Daily sales list, where an accountant sees every day at a glance, and the sales journal, where they check a single day before posting it to NetSuite.",
+          "Online stores get paid through Shopify Payments, PayPal, Amazon and Stripe, each on its own schedule. Someone has to check every report and write a journal for each day.",
+          "I designed the two screens at the centre of that work: the Daily sales list and the journal for a single day.",
         ],
         figures: [{ src: "/work/daily-sales/list.jpg", alt: "Daily sales list grouping each day's orders by payment processor" }],
       },
       {
         id: "brief",
         label: "The brief",
-        lead: "My product manager came to me with one line: the morning close lives in spreadsheets, and it shouldn't",
+        lead: "How might accountants close a day of sales without a spreadsheet?",
         text: [
-          "Accountants were starting every day by downloading four processor reports, pasting them into a workbook and building the sales journal by hand. Every day had its own sheet, every processor its own tab.",
-          "The ask was to bring that work into Blade. Before drawing anything, I broke the brief into the problems underneath it.",
+          "My product manager brought me the problem: every morning started with four downloaded reports, one workbook and a journal typed by hand.",
+          "Before drawing anything, I broke the brief into the problems underneath it.",
         ],
       },
       {
         id: "buckets",
         label: "Problem buckets",
         lead: "One messy brief became four problems I could design for",
+        noteStyle: "cards",
         notes: [
-          { title: "Scattered sources", text: "Four processors, four report formats and four payout schedules for the same day of sales" },
-          { title: "No clear status", text: "Nothing showed which days were finished, which were waiting on a report and which were already posted" },
-          { title: "Hard to trust", text: "Checking that a journal balanced meant re-adding numbers across tabs" },
-          { title: "Slow lookups", text: "A simple question, like how much sales tax came through Stripe yesterday, meant finding the right file first" },
+          { tag: "scattered", title: "Scattered sources", text: "Four processors, four report formats, four payout schedules for the same day" },
+          { tag: "status", title: "No clear status", text: "Nothing showed which days were done, waiting or posted" },
+          { tag: "trust", title: "Hard to trust", text: "Checking a journal balanced meant adding numbers up again" },
+          { tag: "lookup", title: "Slow lookups", text: "A simple question meant finding the right file first" },
         ],
+        after: ["Every decision that follows is tagged with the bucket it answers."],
       },
       {
         id: "research",
         label: "Research",
-        lead: "Interviews and the spreadsheets themselves told the same story",
-        text: [
-          "I interviewed accountants and finance leads who run the close, sat with them while they worked through a morning, and went through the workbooks they kept. Every finding landed in one of the four buckets.",
-        ],
+        lead: "Where does the morning actually go?",
+        text: ["I interviewed accountants who run the close, sat with them through a morning, and went through the workbooks they kept."],
+        noteStyle: "plain",
         notes: [
-          { title: "Scattered sources", text: "Each person had their own order for opening the reports, and their own way of naming the tabs" },
-          { title: "No clear status", text: "Status lived in people's heads, or in cell colours that only the person who made them understood" },
-          { title: "Hard to trust", text: "Before posting, everyone added the columns up again by hand, even when the sheet already had a total" },
-          { title: "Slow lookups", text: "Most of the time on a quick question went to finding the right file and tab, not to reading the number" },
+          { tag: "scattered", title: "Every report opened in a different order", text: "Each person had their own routine and their own tab names." },
+          { tag: "status", title: "Status lived in people's heads", text: "Or in cell colours only the person who made them understood." },
+          { tag: "trust", title: "Totals were checked twice", text: "Everyone re-added the columns before posting, even with a total in the sheet." },
+          { tag: "lookup", title: "Finding the file took longer than reading it", text: "That became the task I later tested the design against." },
         ],
-        after: ["That last finding became the task I would later test the design against."],
       },
       {
         id: "iterations",
         label: "Iterations",
-        lead: "Three rounds of wireframes, each one answering what the last one missed",
-        text: ["I explored the first round quickly with Claude to get several layouts on screen at once, then moved the strongest one through two more rounds with the team."],
+        lead: "Which layout makes a week readable at a glance?",
+        text: ["I explored the first round with Claude to see several layouts at once, then took the strongest through two more rounds with the team."],
         figures: [
           {
             src: "/work/daily-sales/wf-1.jpg",
             alt: "Wireframe 1: a card for each processor above a single journal list",
             title: "Iteration 1 · A card per processor",
-            text: "A summary card for each processor sat above the day's journal. It made each processor easy to read, but you could only see one day at a time, and comparing yesterday with today meant switching back and forth.",
+            text: "Easy to read one processor, but only one day at a time.",
           },
           {
             src: "/work/daily-sales/wf-2.jpg",
             alt: "Wireframe 2: a flat table of days and processors with a journal drawer on the right",
             title: "Iteration 2 · One table and a drawer",
-            text: "Every day and processor became a row in one table, with the journal opening in a drawer. Days were finally comparable, but a long flat table hid where one day ended, and the drawer was too narrow for debits and credits.",
+            text: "Days became comparable, but a flat table hid where each day ended, and the drawer was too narrow for debits and credits.",
           },
           {
             src: "/work/daily-sales/wf-3.jpg",
             alt: "Wireframe 3: days grouped into blocks with a status chip and a tie-out column",
             title: "Iteration 3 · Days as blocks",
-            text: "Each day became a block with a row per processor and a total, a status chip under the date and a tie-out column on the right. The journal moved to its own page. This is the structure that shipped.",
+            text: "One block per day, one row per processor, a status chip and a tie-out column. This is what shipped.",
           },
         ],
       },
       {
-        id: "list",
-        label: "Final · Daily sales list",
-        lead: "Every day is one block, every processor one row, and the last column answers the question",
-        text: [
-          "Inside each day, a row per processor shows the clearing account it settles to, where the money is right now, orders and net sales. A total row closes each block.",
-          "The Tie-out column carries the state of the work: a quiet check when a processor's report matches, an orange \"Waiting on report\" when it hasn't arrived. A status chip under the date (Not built, Journal draft, Posted) says where the day is in the close, and the same three states work as filters across the top.",
-        ],
-        figures: [
-          { src: "/work/daily-sales/list-statuses.jpg", alt: "Two days in the list: Dec 8 not built and waiting on Amazon, Dec 7 a journal draft where every processor ties out", caption: "A day that is still waiting, next to one that is ready to post" },
-        ],
-        notes: [
-          { title: "Scannable", text: "Status lives in one column and one chip, so a whole week reads in a glance" },
-          { title: "Honest", text: "Missing data shows as a dash and a reason, never a zero" },
-          { title: "Exact", text: "Amounts use tabular figures so columns line up to the cent" },
-        ],
-      },
-      {
-        id: "detail",
-        label: "Final · Journal detail",
-        lead: "Opening a day shows the exact journal Blade will post, line by line",
-        text: [
-          "Lines are grouped by processor, each group headed with its order count, line count and where the payout stands, like \"held in PayPal balance, not yet withdrawn\" or \"settles Dec 16 · sales tax collected and remitted by Amazon\".",
-          "Each line shows the account, a plain-language memo, a link back to the orders it came from, and debit and credit. Group totals and a journal total show the entry balances before anyone presses Post to NetSuite.",
-        ],
-        figures: [
-          { src: "/work/daily-sales/detail.jpg", alt: "Dec 7 sales journal grouped by processor with debit and credit columns" },
-          { src: "/work/daily-sales/detail-group.jpg", alt: "Close-up of the Shopify Payments group header and its first lines", caption: "Each group explains where the money is before showing the lines" },
+        id: "decisions",
+        label: "Design decisions",
+        lead: "What makes a day safe to post?",
+        decisions: [
+          { tag: "status", title: "One status per day", src: "/work/daily-sales/d-status.jpg", alt: "Day column with Not built and Journal draft chips under the dates, and status filters above",
+            text: "Every day carries one chip under its date: Not built, Journal draft or Posted. The same three states filter the list, so the work left is one click away." },
+          { tag: "trust", title: "Missing data says why", src: "/work/daily-sales/d-missing.jpg", alt: "Dec 8 rows where Amazon shows dashes and Waiting on report",
+            text: "A processor that hasn't reported shows a dash and the reason, never a zero, so a missing report can't pass for a quiet day." },
+          { tag: "trust", title: "Every row ties out", src: "/work/daily-sales/d-tieout.jpg", alt: "Net sales with a green Ties out tick on every processor row and the total",
+            text: "Each processor checks itself against its report and shows a quiet tick when it matches. The day's total ties out only when every row does." },
+          { tag: "scattered", title: "Lines grouped by where the money is", src: "/work/daily-sales/d-group.jpg", alt: "Journal group for Shopify Payments with orders, lines and payout status in its header",
+            text: "The journal groups lines by processor, and each group opens with its orders, lines and payout status, like paid out in SP-784." },
+          { tag: "lookup", title: "Filter to one processor", src: "/work/daily-sales/d-filter.jpg", alt: "Journal filtered to Stripe with line 14, Sales tax payable, highlighted",
+            text: "One tap narrows the journal to a single processor. Stripe's sales tax is line 14, with no spreadsheet to open." },
+          { tag: "lookup", title: "Any day, beside the list", src: "/work/daily-sales/d-split.jpg", alt: "Daily sales list and a day's journal open side by side in split view",
+            text: "Right-click a day to open it in split view. Both sides keep their own scroll, so checking a figure never loses your place." },
         ],
       },
       {
-        id: "split",
-        label: "Final · Split view",
-        lead: "Checking a journal against the list shouldn't mean losing your place",
-        text: [
-          "Right-clicking any day offers Open, Open in new tab or Open in split view, so the list and the journal sit side by side and each keeps its own scroll.",
-        ],
-        figures: [{ src: "/work/daily-sales/split.jpg", alt: "Daily sales list and the Dec 6 journal open side by side in split view" }],
-      },
-      {
-        id: "testing",
-        label: "Testing",
-        lead: "Finding Stripe's sales tax went from hunting for a spreadsheet to two clicks",
-        text: [
-          "We tested the design against the slow-lookup bucket with one task: tell us how much sales tax payable came through Stripe for a given day.",
-          "Before, people first had to find the right workbook, then the right day's sheet, then the Stripe tab. In Blade, they opened the day, tapped the Stripe filter and read line 2200 · Sales tax payable.",
-        ],
-        metrics: [{ value: "5×", label: "faster to find Stripe's sales tax payable" }],
-        figures: [
-          { src: "/work/daily-sales/stripe-tax.jpg", alt: "Dec 7 journal filtered to Stripe with the Sales tax payable line highlighted", caption: "The answer: open the day, filter to Stripe, read line 14" },
+        id: "impact",
+        label: "Impact",
+        lead: "Finding one figure now takes two clicks, not a spreadsheet hunt",
+        text: ["We tested the slow-lookup bucket with one task: find the sales tax payable that came through Stripe for a given day."],
+        // TODO: swap the last two for real numbers when you have them.
+        metrics: [
+          { value: "5× faster", label: "to find Stripe's sales tax payable" },
+          { value: "4 reports, 1 view", label: "every processor on one row per day" },
+          { value: "15 journal lines", label: "built for Dec 7 from 344 orders" },
         ],
       },
       {
         id: "reflections",
         label: "Reflections",
-        lead: "Splitting the brief into buckets kept every decision honest",
-        text: [
-          "Each iteration was judged against the same four problems, which made it easy to say why a layout was dropped rather than just that it felt wrong.",
-          "Next, I'd run the same kind of timed task for the other buckets, like spotting which days are still waiting on a report, to see where the list can get faster still.",
+        lead: "What this project taught me",
+        noteStyle: "plain",
+        notes: [
+          { title: "Buckets keep critique honest", text: "Judging every layout against the same four problems made it easy to say why one was dropped." },
+          { title: "Show the reason, not just the number", text: "A dash with \"Waiting on report\" earned more trust than any total." },
+          { title: "Measure the next bucket", text: "Next I'd time how fast people spot days still waiting, to see where the list can get quicker." },
         ],
       },
     ],
