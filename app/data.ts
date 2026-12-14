@@ -42,7 +42,8 @@ export type Decision = { title: string; text: string; tag: Bucket; src: string; 
 
 export type Section = {
   id: string;
-  label: string; // small grey section name, also used in the contents list
+  label: string; // small grey section name
+  toc?: string; // short name in the contents list; only sections with one are listed
   lead?: string; // 22px headline sentence
   text?: string[]; // 16px grey paragraphs
   figures?: Figure[];
@@ -86,7 +87,7 @@ export const projects: Project[] = [
     ],
     sections: [
       {
-        id: "overview",
+        id: "overview", toc: "Overview",
         label: "Overview",
         lead: "Blade closes the books on every day of sales, so finance teams don't rebuild it by hand",
         text: [
@@ -105,7 +106,7 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: "buckets",
+        id: "buckets", toc: "Process",
         label: "Problem buckets",
         lead: "One messy brief became four problems I could design for",
         noteStyle: "cards",
@@ -157,7 +158,7 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: "decisions",
+        id: "decisions", toc: "Decisions",
         label: "Design decisions",
         lead: "What makes a day safe to post?",
         decisions: [
@@ -176,7 +177,7 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: "impact",
+        id: "impact", toc: "Impact",
         label: "Impact",
         lead: "Finding one figure now takes two clicks, not a spreadsheet hunt",
         text: ["We tested the slow-lookup bucket with one task: find the sales tax payable that came through Stripe for a given day."],
@@ -213,9 +214,9 @@ export const projects: Project[] = [
       { label: "Tools", value: ["Figma"] },
     ],
     sections: [
-      { id: "overview", label: "Overview", lead: "Add a one-line summary", text: ["Write a few lines on the product, who uses it day to day and what was broken before you started."] },
-      { id: "work", label: "What I did", lead: "Add your key decision", text: ["Describe the flows you owned, the key decisions and how you worked with PMs and engineers."] },
-      { id: "impact", label: "Impact", lead: "Add the outcome", text: ["Add the results: shipped features, adoption, time saved or feedback from sales teams."] },
+      { id: "overview", toc: "Overview", label: "Overview", lead: "Add a one-line summary", text: ["Write a few lines on the product, who uses it day to day and what was broken before you started."] },
+      { id: "work", toc: "Work", label: "What I did", lead: "Add your key decision", text: ["Describe the flows you owned, the key decisions and how you worked with PMs and engineers."] },
+      { id: "impact", toc: "Impact", label: "Impact", lead: "Add the outcome", text: ["Add the results: shipped features, adoption, time saved or feedback from sales teams."] },
     ],
   },
 ];

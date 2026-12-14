@@ -12,6 +12,12 @@ function Tag({ b }: { b: Bucket }) {
   );
 }
 
+// Short contents list: only sections that name a toc entry (falls back to every section).
+function tocItems(sections: { id: string; label: string; toc?: string }[]) {
+  const listed = sections.filter((s) => s.toc);
+  return (listed.length ? listed : sections).map((s) => ({ id: s.id, label: s.toc ?? s.label }));
+}
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
@@ -31,12 +37,21 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     <main className="shell">
       <Sidebar active={p.slug} />
 
+      <div className="cs-wrap">
+        {/* Brian's sheet: a fixed card with a hairline stroke; a white spread hides what scrolls past its edges */}
+        <div className="sheet" aria-hidden="true">
+          <i className="sheet-frame" />
+        </div>
+        <div className="sheet-bar">
+          <a href="/" className="sheet-close" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m4 4 8 8M12 4l-8 8" />
+            </svg>
+          </a>
+        </div>
       <div className="cs">
         <nav className="toc" aria-label="Contents">
-          <a href="/" className="toc-back">
-            ← Index
-          </a>
-          <Contents items={p.sections.map((s) => ({ id: s.id, label: s.label }))} />
+          <Contents items={tocItems(p.sections)} />
         </nav>
 
         <article className="cs-main">
@@ -143,6 +158,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             ))}
           </div>
         </article>
+      </div>
       </div>
     </main>
   );
