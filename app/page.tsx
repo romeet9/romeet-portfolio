@@ -11,7 +11,7 @@ export default function Home() {
         {projects.map((p, i) => (
           // Plain link (full page load) so the browser can zoom the tile into the case study cover.
           <a key={p.slug} href={`/work/${p.slug}/`} className="tile" data-cursor-frame="" style={{ animationDelay: `${80 + i * 60}ms` }}>
-            <div className="frame" style={{ viewTransitionName: `cover-${p.slug}` }}>
+            <div className="frame">
               <Media project={p} eager={i < 2} />
             </div>
             <span className="details">

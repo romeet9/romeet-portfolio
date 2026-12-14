@@ -68,7 +68,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             ))}
           </dl>
 
-          <div className="cover" style={{ viewTransitionName: `cover-${p.slug}` }}>
+          <div className="cover">
             {p.video ? (
               <video src={p.video} poster={p.poster ?? p.image} autoPlay muted loop playsInline preload="auto" />
             ) : p.image ? (
