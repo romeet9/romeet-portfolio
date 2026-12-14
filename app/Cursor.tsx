@@ -21,7 +21,7 @@ const place=()=>{
 };
 const update=()=>{
   raf=0;
-  dot.style.transform='translate3d('+x+'px,'+y+'px,0)';
+  dot.style.translate=x+'px '+y+'px';
   const t=pick(document.elementFromPoint(x,y));
   if(t!==target){
     const first=!target;target=t;

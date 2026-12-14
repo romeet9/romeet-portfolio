@@ -251,7 +251,7 @@ html { scroll-padding-top: 96px; scroll-behavior: smooth; }
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 .cur {
   position: fixed; left: -4px; top: -4px; z-index: 2001; width: 8px; height: 8px;
-  background: var(--ink-2); pointer-events: none; opacity: 0; will-change: transform;
+  background: var(--ink-2); pointer-events: none; opacity: 0; will-change: translate, scale;
   transition: opacity 0.2s, scale 0.2s var(--ease);
 }
 .cur[data-on] { opacity: 1; }
