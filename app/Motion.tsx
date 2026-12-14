@@ -14,6 +14,7 @@ window.__fx={
     setTimeout(function(){d.removeAttribute('data-from');if(co)co.removeAttribute('data-was')},700);
   }
 };
+document.addEventListener('playing',function(e){if(e.target.classList)e.target.classList.add('is-playing')},true);
 if(m)addEventListener('pagehide',function(){window.__fx.leave(m[1])});
 else if(from)document.addEventListener('DOMContentLoaded',function(){window.__fx.close(from)});
 })();`;

@@ -7,7 +7,7 @@ const dot=document.createElement('div');dot.className='cur';
 const fr=document.createElement('div');fr.className='cur-frame';
 document.body.append(fr,dot);
 let target=null,x=-99,y=-99,raf=0;
-const pick=el=>el&&el.closest&&el.closest('[data-cursor-frame], a, button, summary, .fig-media img, .cover img');
+const pick=el=>el&&el.closest&&el.closest('[data-cursor-frame], a, button, summary');
 const box=el=>(el.matches('[data-cursor-frame]')&&el.querySelector('.frame')||el).getBoundingClientRect();
 const hideFrame=()=>{target=null;delete fr.dataset.on};
 const show=()=>{root.classList.add('has-cursor');dot.dataset.on=''};

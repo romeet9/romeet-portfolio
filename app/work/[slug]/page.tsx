@@ -70,7 +70,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
           <div className="cover">
             {p.video ? (
-              <video src={p.video} poster={p.poster ?? p.image} autoPlay muted loop playsInline preload="auto" />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="cover-poster" src={p.poster ?? p.image} alt="" aria-hidden="true" />
+                <video className="vid" src={p.video} poster={p.poster ?? p.image} autoPlay muted loop playsInline preload="auto" />
+              </>
             ) : p.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.image} alt={`${p.company} ${p.title}`} />

@@ -347,3 +347,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Videos: poster image underneath, video fades in once playing, so a new video never flashes black */
+.vid { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.2s linear; }
+.vid.is-playing { opacity: 1; }
+.cover .cover-poster { position: absolute; inset: 0; cursor: default; }
