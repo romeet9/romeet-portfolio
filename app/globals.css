@@ -268,6 +268,12 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 }
 .cur-frame[data-on] { opacity: 1; }
 .cur-frame[data-instant] { transition: opacity 0.15s; }
+/* Keep the cursor out of the page-zoom snapshot so it never freezes, fades or slides during it */
+.cur { view-transition-name: cursor; }
+.cur-frame { view-transition-name: cursor-frame; }
+::view-transition-group(cursor), ::view-transition-group(cursor-frame) { animation: none; }
+::view-transition-old(cursor), ::view-transition-old(cursor-frame) { display: none; }
+::view-transition-new(cursor), ::view-transition-new(cursor-frame) { animation: none; }
 
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
