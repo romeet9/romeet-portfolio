@@ -1,6 +1,6 @@
 // All site content lives here. Edit these values; the pages read from them.
 
-export type Company = { label: string; slug?: string; projects?: { label: string; slug: string }[] };
+export type Company = { label: string; slug?: string; note?: string; current?: boolean; projects?: { label: string; slug: string }[] };
 
 export const site = {
   name: "Romeet Chatterjee",
@@ -9,9 +9,10 @@ export const site = {
   // Companies in the sidebar, most recent first. slug opens a case study;
   // projects makes an expandable group with a dotted tree, like a folder.
   companies: [
-    { label: "Blade", projects: [{ label: "Daily sales", slug: "daily-sales" }] },
-    { label: "12 Grids", projects: [{ label: "Edge CRM", slug: "edge-crm" }] },
-    { label: "Might Innovations" },
+    { label: "Blade", current: true, note: "Designing order-to-cash tools for finance teams, starting with daily sales.", projects: [{ label: "Daily sales", slug: "daily-sales" }] },
+    { label: "12 Grids", note: "Designed Edge CRM, a B2B SaaS product for sales teams.", projects: [{ label: "Edge CRM", slug: "edge-crm" }] },
+    // TODO: add a line about your work at Might Innovations.
+    { label: "Might Innovations", note: "Product design work before 12 Grids." },
   ] as Company[],
   freelance: "pharma and manufacturing teams",
   handle: { label: "@madman_romeet", href: "https://x.com/madman_romeet" },
@@ -63,6 +64,7 @@ export type Project = {
   poster?: string;
   image?: string;
   lead: string;
+  summary: string; // one line for the work card
   facts: { label: string; value: string[] }[];
   sections: Section[];
 };
@@ -76,6 +78,7 @@ export const projects: Project[] = [
     image: "/work/daily-sales/cover.jpg",
     video: "/work/daily-sales/daily-sales.mp4",
     poster: "/work/daily-sales/poster.jpg",
+    summary: "Four payment processors, one sales journal per day.",
     lead: "Designed the daily sales list and journal detail for Blade, turning four payment processors' reports into one sales journal per day. Finding a single figure like Stripe's sales tax got 5× faster.",
     // TODO: confirm these four with your real details.
     facts: [
@@ -205,6 +208,7 @@ export const projects: Project[] = [
     company: "12 Grids",
     title: "Edge CRM for sales teams",
     year: "2026",
+    summary: "Leads, follow-ups and deals without the clutter.",
     lead: "Designing Edge CRM, a B2B SaaS product that helps sales teams track leads, follow-ups and deals without drowning in fields and tabs.",
     facts: [
       { label: "Role", value: ["UI/UX Designer"] },
