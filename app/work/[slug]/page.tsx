@@ -12,6 +12,17 @@ function Tag({ b }: { b: Bucket }) {
   );
 }
 
+// Linear-style two-tone headline: first sentence white, the rest grey.
+function twoTone(text: string) {
+  const i = text.indexOf(". ");
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i + 1)} <span className="lead-sub">{text.slice(i + 2)}</span>
+    </>
+  );
+}
+
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
@@ -40,7 +51,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </nav>
 
         <article className="cs-main">
-          <h1 className="lead">{p.lead}</h1>
+          <h1 className="lead">{twoTone(p.lead)}</h1>
 
           <dl className="facts">
             {p.facts.map((f) => (
