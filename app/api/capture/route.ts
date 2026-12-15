@@ -49,7 +49,15 @@ async function getBrowser(): Promise<Browser> {
       return puppeteer.launch({ executablePath: process.env.CHROME_PATH, headless: true, args: ["--no-sandbox", "--hide-scrollbars"] });
     }
     const chromium = (await import("@sparticuz/chromium")).default;
-    return puppeteer.launch({ executablePath: await chromium.executablePath(), headless: true, args: [...chromium.args, "--hide-scrollbars"] });
+    const t = Date.now();
+    const executablePath = await chromium.executablePath();
+    console.log("chromium path", executablePath, Date.now() - t, "ms");
+    return puppeteer.launch({
+      executablePath,
+      headless: "shell",
+      args: await puppeteer.defaultArgs({ args: [...chromium.args, "--hide-scrollbars"], headless: "shell" }),
+      timeout: 20000,
+    });
   })();
   return browserP;
 }
@@ -105,7 +113,9 @@ export async function POST(req: Request) {
     const url = await checkUrl(body.url);
     const vw = Math.max(320, Math.min(1920, Math.round(body.vw || 1440)));
     const vh = Math.max(480, Math.min(1200, Math.round(body.vh || 900)));
+    const tb = Date.now();
     const browser = await getBrowser();
+    console.log("browser ready", Date.now() - tb, "ms");
     page = await browser.newPage();
     await page.setViewport({ width: vw, height: vh, deviceScaleFactor: 2 });
     await page.setRequestInterception(true);
@@ -116,8 +126,11 @@ export async function POST(req: Request) {
       } catch {}
       r.continue();
     });
-    await page.goto(url.href, { waitUntil: "networkidle2", timeout: 25000 }).catch(() => {});
-    await sleep(400);
+    const t0 = Date.now();
+    await page.goto(url.href, { waitUntil: "load", timeout: 20000 }).catch(() => {});
+    await page.waitForNetworkIdle({ idleTime: 500, concurrency: 2, timeout: 5000 }).catch(() => {});
+    console.log("loaded", url.host, Date.now() - t0, "ms");
+    await sleep(300);
     await replay(page, body.actions || []);
     await sleep(300);
 
@@ -164,6 +177,7 @@ export async function POST(req: Request) {
     if (size > 4_200_000) throw new Error("The lifted pieces are too large to send back. Lift fewer or smaller elements.");
     return Response.json({ ok: true, vw, vh, title, base, lifts, boxes });
   } catch (e) {
+    console.error("capture failed", e);
     const msg = e instanceof Error ? e.message : String(e);
     return Response.json({ ok: false, error: msg.slice(0, 300) }, { status: 400 });
   } finally {
