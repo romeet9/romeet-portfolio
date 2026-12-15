@@ -134,7 +134,10 @@ export async function POST(req: Request) {
     await replay(page, body.actions || []);
     await sleep(300);
 
+    const lap = (m: string) => console.log(m, Date.now() - t0, "ms");
+    lap("replayed");
     const boxes = await page.evaluate(BOXES);
+    lap("boxes");
     const title = await page.title();
 
     // Resolve each lift to an element (the outermost one matching the picked box), capture it alone on a transparent ground.
@@ -165,14 +168,16 @@ export async function POST(req: Request) {
       const me = `[data-lift="${i}"]`;
       await page.addStyleTag({ content: `html,body{background:transparent!important}body *:not(${me}):not(${me} *){visibility:hidden!important}${me}{visibility:visible!important}` }).then(async (h) => {
         const [x, y, w, hgt] = info.box;
-        const img = await page!.screenshot({ type: "webp", quality: 92, omitBackground: true, encoding: "base64", clip: { x, y, width: w, height: hgt } });
+        const img = await page!.screenshot({ type: "webp", quality: 92, optimizeForSpeed: true, omitBackground: true, encoding: "base64", clip: { x, y, width: w, height: hgt } });
         await h.evaluate((n) => n.remove());
         lifts.push({ i, box: info.box, radius: info.radius, img: img as string, label: info.label, hole: L.hole !== false });
       });
     }
     const sel = lifts.filter((l) => l.hole).map((l) => `[data-lift="${l.i}"]`).join(",");
     if (sel) await page.addStyleTag({ content: `${sel}{visibility:hidden!important}` });
-    const base = (await page.screenshot({ type: "webp", quality: 88, encoding: "base64" })) as string;
+    lap("lifts");
+    const base = (await page.screenshot({ type: "webp", quality: 88, encoding: "base64", optimizeForSpeed: true })) as string;
+    lap("screenshot");
     const size = base.length + lifts.reduce((n, l) => n + l.img.length, 0);
     if (size > 4_200_000) throw new Error("The lifted pieces are too large to send back. Lift fewer or smaller elements.");
     return Response.json({ ok: true, vw, vh, title, base, lifts, boxes });
