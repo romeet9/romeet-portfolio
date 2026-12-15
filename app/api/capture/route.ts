@@ -17,7 +17,7 @@ type Action =
   | { t: "scroll"; x: number; y: number; dy: number }
   | { t: "wait"; ms: number };
 type LiftReq = { x: number; y: number; box?: number[]; hole?: boolean };
-type Body = { url: string; vw?: number; vh?: number; actions?: Action[]; lifts?: LiftReq[] };
+type Body = { url: string; vw?: number; vh?: number; scale?: number; actions?: Action[]; lifts?: LiftReq[] };
 
 const PRIVATE = [
   /^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^0\./, /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./,
@@ -95,10 +95,6 @@ const BOXES = `(() => {
     if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'contents' || +cs.opacity < 0.05) continue;
-    // Skip things covered by something else at their centre (closed popovers, stacked layers).
-    const cx = Math.min(vw - 1, Math.max(0, r.x + r.width / 2)), cy = Math.min(vh - 1, Math.max(0, r.y + r.height / 2));
-    const top = document.elementFromPoint(cx, cy);
-    if (top && top !== el && !el.contains(top) && !top.contains(el)) continue;
     const tag = el.tagName.toLowerCase();
     const surf = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none' ||
       cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
@@ -135,7 +131,8 @@ async function capture(req: Request): Promise<Response> {
     const browser = await getBrowser();
     console.log("browser ready", Date.now() - tb, "ms");
     page = await browser.newPage();
-    await page.setViewport({ width: vw, height: vh, deviceScaleFactor: 2 });
+    const scale = body.scale === 1 ? 1 : 2;
+    await page.setViewport({ width: vw, height: vh, deviceScaleFactor: scale });
     await page.setRequestInterception(true);
     page.on("request", (r) => {
       try {
@@ -203,7 +200,7 @@ async function capture(req: Request): Promise<Response> {
     lap("screenshot");
     const size = base.length + lifts.reduce((n, l) => n + l.img.length, 0);
     if (size > 4_200_000) throw new Error("The lifted pieces are too large to send back. Lift fewer or smaller elements.");
-    return Response.json({ ok: true, vw, vh, title, base, lifts, boxes });
+    return Response.json({ ok: true, vw, vh, scale, title, base, lifts, boxes });
   } catch (e) {
     console.error("capture failed", e);
     const msg = e instanceof Error ? e.message : String(e);

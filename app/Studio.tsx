@@ -135,14 +135,15 @@ export default function Studio() {
   useEffect(draw, [draw]);
 
   // ---------- capture ----------
-  const capture = useCallback(async (link: string, size: [number, number], acts: Action[], ls: Lift[], note = "Opening the page…") => {
+  // Steps on the Product tab capture at 1× (fast); the Mockup tab asks for a sharp 2× capture.
+  const capture = useCallback(async (link: string, size: [number, number], acts: Action[], ls: Lift[], note = "Opening the page…", scale = 1) => {
     const id = ++reqId.current;
     setBusy(note); setErr("");
     try {
       const r = await fetch("/api/capture", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: link, vw: size[0], vh: size[1], actions: acts, lifts: ls.map((l) => ({ x: l.x, y: l.y, box: l.box, hole: l.hole })) }),
+        body: JSON.stringify({ url: link, vw: size[0], vh: size[1], scale, actions: acts, lifts: ls.map((l) => ({ x: l.x, y: l.y, box: l.box, hole: l.hole })) }),
       });
       const j = await r.json().catch(() => ({ ok: false, error: `The server answered ${r.status}.` }));
       if (id !== reqId.current) return;
@@ -157,7 +158,7 @@ export default function Studio() {
         capLifts.push({ ...c, i: capLifts.length, img: `data:image/webp;base64,${c.img}` });
       });
       setLifts(kept);
-      setCap({ vw: j.vw, vh: j.vh, title: j.title, base: `data:image/webp;base64,${j.base}`, lifts: capLifts, boxes: j.boxes });
+      setCap({ vw: j.vw, vh: j.vh, scale: j.scale, title: j.title, base: `data:image/webp;base64,${j.base}`, lifts: capLifts, boxes: j.boxes });
       if (kept.length < ls.length) setErr("Some lifted elements weren't found on the page any more, so they were removed.");
     } catch (x) {
       if (id === reqId.current) setErr(x instanceof Error ? x.message : String(x));
@@ -167,7 +168,15 @@ export default function Studio() {
   }, []);
 
   const size = VIEWPORTS[vp];
-  const recap = (acts: Action[], ls: Lift[], note?: string) => { if (src) capture(src, size, acts, ls, note); };
+  const recap = (acts: Action[], ls: Lift[], note?: string) => { if (src) capture(src, size, acts, ls, note, tab === "mockup" ? 2 : 1); };
+
+  // Entering the Mockup tab with a quick capture: fetch the sharp one.
+  const sharpTried = useRef<Capture | null>(null);
+  useEffect(() => {
+    if (tab !== "mockup" || !src || busy || cap.scale !== 1 || sharpTried.current === cap) return;
+    sharpTried.current = cap; // one try per capture, so a failure doesn't loop
+    capture(src, size, actions, lifts, "Sharpening for the mockup…", 2);
+  }, [tab, src, busy, cap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = (e?: React.FormEvent) => {
     e?.preventDefault();

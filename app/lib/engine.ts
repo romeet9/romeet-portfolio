@@ -5,7 +5,7 @@ import * as THREE from "three";
 export type Box = [number, number, number, number];
 export type CapLift = { i: number; box: Box; radius: string; img: string; label: string; hole: boolean };
 export type Capture = {
-  vw: number; vh: number; title: string; base: string; lifts: CapLift[];
+  vw: number; vh: number; scale?: number; title: string; base: string; lifts: CapLift[];
   boxes: [number, number, number, number, number, string, string, number][];
 };
 export type LiftCfg = { z: number; pin: number; dx: number; dy: number };
