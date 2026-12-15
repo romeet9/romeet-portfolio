@@ -76,6 +76,13 @@ async function replay(page: Page, actions: Action[]) {
   }
 }
 
+const FREEZE = `(() => {
+  window.requestAnimationFrame = () => 0;
+  window.cancelAnimationFrame = () => {};
+  document.querySelectorAll('video,audio').forEach(m => { try { m.pause(); } catch {} });
+  document.getAnimations?.().forEach(a => { try { a.pause(); } catch {} });
+})()`;
+
 // Elements worth lifting: boxes that paint something of their own (fill, border, shadow, image, control).
 const BOXES = `(() => {
   const out = []; const vw = innerWidth, vh = innerHeight;
@@ -107,6 +114,17 @@ const BOXES = `(() => {
 })()`;
 
 export async function POST(req: Request) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<Response>((res) => {
+    timer = setTimeout(() => res(Response.json({ ok: false, error: "That page took too long to capture. Heavy animated pages can do this; try again, or open a lighter page of the same product." }, { status: 504 })), 52000);
+  });
+  const work = capture(req);
+  const out = await Promise.race([work, deadline]);
+  clearTimeout(timer);
+  return out;
+}
+
+async function capture(req: Request): Promise<Response> {
   let page: Page | null = null;
   try {
     const body = (await req.json()) as Body;
@@ -136,6 +154,11 @@ export async function POST(req: Request) {
 
     const lap = (m: string) => console.log(m, Date.now() - t0, "ms");
     lap("replayed");
+    // Freeze the page: live canvases, videos and CSS motion keep the server's software renderer
+    // busy forever, which stalls screenshots. The current frame is what gets captured.
+    await page.evaluate(FREEZE).catch(() => {});
+    await page.addStyleTag({ content: "*,*::before,*::after{animation-play-state:paused!important;transition:none!important;caret-color:transparent!important}" }).catch(() => {});
+    await sleep(150);
     const boxes = await page.evaluate(BOXES);
     lap("boxes");
     const title = await page.title();
