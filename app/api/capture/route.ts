@@ -76,9 +76,16 @@ async function replay(page: Page, actions: Action[]) {
   }
 }
 
+// Installed before the site's own scripts run, so loops that kept a reference to
+// requestAnimationFrame still go through it; flipping __mfFrozen stops them all.
+const PRELUDE = `(() => {
+  const raf = window.requestAnimationFrame.bind(window);
+  window.__mfFrozen = false;
+  window.requestAnimationFrame = (cb) => raf((t) => { if (!window.__mfFrozen) cb(t); });
+})()`;
+
 const FREEZE = `(() => {
-  window.requestAnimationFrame = () => 0;
-  window.cancelAnimationFrame = () => {};
+  window.__mfFrozen = true;
   document.querySelectorAll('video,audio').forEach(m => { try { m.pause(); } catch {} });
   document.getAnimations?.().forEach(a => { try { a.pause(); } catch {} });
 })()`;
@@ -133,6 +140,7 @@ async function capture(req: Request): Promise<Response> {
     page = await browser.newPage();
     const scale = body.scale === 1 ? 1 : 2;
     await page.setViewport({ width: vw, height: vh, deviceScaleFactor: scale });
+    await page.evaluateOnNewDocument(PRELUDE);
     await page.setRequestInterception(true);
     page.on("request", (r) => {
       try {
